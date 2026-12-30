@@ -91,13 +91,40 @@
       localStorage.setItem(projectStoreKey, JSON.stringify(projects));
     };
     renderProjects();
-    projectSelect.addEventListener("change", () => {
+    projectSelect.addEventListener("change", async () => {
       if (busy) return;
       activeProjectId = projectSelect.value;
       localStorage.setItem(activeProjectKey, activeProjectId);
       messagesBox.replaceChildren();
       conversation.length = 0;
-      addMessage("Switched project workspace. Its conversation will continue separately.", "assistant");
+      const loading = addMessage("Loading this project's saved conversation…", "assistant");
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: sessionId,
+            message: "__PORTFOLIO_PROJECT_CONTEXT__",
+            project_id: activeProjectId,
+            project_name: projects.find(item => item.id === activeProjectId)?.name || "New project",
+            system_prompt: systemPrompt
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not load project");
+        loading.parentElement.remove();
+        (Array.isArray(result.history) ? result.history : []).forEach(entry => {
+          if (entry && (entry.role === "user" || entry.role === "assistant") && typeof entry.content === "string") {
+            conversation.push({ role: entry.role, content: entry.content });
+            addMessage(entry.content, entry.role);
+          }
+        });
+        if (!conversation.length) addMessage("New project workspace. Tell me what you would like to build.", "assistant");
+        sessionStarted = true;
+      } catch (_) {
+        loading.textContent = "Couldn't load saved messages. You can still continue this project.";
+        loading.classList.add("ai-message-error");
+      }
     });
     newProjectButton.addEventListener("click", () => {
       if (busy) return;
