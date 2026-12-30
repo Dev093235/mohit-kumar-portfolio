@@ -3,68 +3,56 @@
   const nav = document.querySelector("#primary-nav");
   if (!menu || !nav) return;
 
-  const heroText = document.querySelector("#hero-typewriter");
-  if (heroText && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const phrase = "move ideas forward.";
-    let position = phrase.length;
-    let deleting = false;
-
-    const typeLoop = () => {
-      if (!deleting && position === phrase.length) {
-        deleting = true;
-        window.setTimeout(typeLoop, 1500);
-        return;
-      }
-      if (deleting && position === 0) {
-        deleting = false;
-        window.setTimeout(typeLoop, 450);
-        return;
-      }
-
-      position += deleting ? -1 : 1;
-      heroText.textContent = phrase.slice(0, position);
-      window.setTimeout(typeLoop, deleting ? 48 : 92);
-    };
-
-    window.setTimeout(() => {
-      deleting = true;
-      typeLoop();
-    }, 1800);
-  }
-
-
-  const headingTargets = document.querySelectorAll(".heading-type");
-  if (headingTargets.length) {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    headingTargets.forEach((target) => {
-      const phrase = target.dataset.typeText || "";
-      if (reducedMotion) {
-        target.textContent = phrase;
-        return;
-      }
-      target.textContent = "";
+  const mainHeadings = document.querySelectorAll("h1, .content-section h2, .contact-main h2");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reducedMotion && "IntersectionObserver" in window) {
+    mainHeadings.forEach((heading) => {
+      const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) if (walker.currentNode.textContent.trim()) nodes.push(walker.currentNode);
+      const segments = nodes.map((node) => {
+        const span = document.createElement("span");
+        span.textContent = node.textContent;
+        node.parentNode.replaceChild(span, node);
+        return { element: span, text: span.textContent };
+      });
+      if (!segments.length) return;
+      heading.setAttribute("aria-label", heading.textContent.replace(/\s+/g, " ").trim());
+      segments.forEach((segment) => { segment.element.textContent = ""; });
+      const typeSequence = (done) => {
+        let si = 0, ci = 0;
+        const tick = () => {
+          if (si >= segments.length) return done();
+          const item = segments[si];
+          ci += 1;
+          item.element.textContent = item.text.slice(0, ci);
+          if (ci >= item.text.length) { si += 1; ci = 0; }
+          window.setTimeout(tick, 55);
+        };
+        tick();
+      };
+      const eraseSequence = (done) => {
+        let si = segments.length - 1, ci = segments[segments.length - 1].text.length;
+        const tick = () => {
+          if (si < 0) return done();
+          const item = segments[si];
+          ci -= 1;
+          item.element.textContent = item.text.slice(0, ci);
+          if (ci <= 0) { si -= 1; if (si >= 0) ci = segments[si].text.length; }
+          window.setTimeout(tick, 32);
+        };
+        tick();
+      };
+      const loop = () => typeSequence(() => window.setTimeout(
+        () => eraseSequence(() => window.setTimeout(loop, 450)), 1700
+      ));
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        loop();
+      }, { threshold: 0.35 });
+      observer.observe(heading);
     });
-
-    if (!reducedMotion && "IntersectionObserver" in window) {
-      const headingObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const target = entry.target;
-          const phrase = target.dataset.typeText || "";
-          let index = 0;
-          const typeNext = () => {
-            index += 1;
-            target.textContent = phrase.slice(0, index);
-            if (index < phrase.length) window.setTimeout(typeNext, 62);
-          };
-          typeNext();
-          observer.unobserve(target);
-        });
-      }, { threshold: 0.55 });
-      headingTargets.forEach((target) => headingObserver.observe(target));
-    } else if (!reducedMotion) {
-      headingTargets.forEach((target) => { target.textContent = target.dataset.typeText || ""; });
-    }
   }
 
   const closeMenu = () => {
