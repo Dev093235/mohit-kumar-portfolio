@@ -44,7 +44,12 @@
     const input = assistant.querySelector("#ai-input");
     const messagesBox = assistant.querySelector("#ai-messages");
     const endpoint = "https://rudra-ai-bridge-83vs.onrender.com/v1/portfolio/chat";
-    const sessionId = crypto.randomUUID();
+    const sessionStorageKey = "mohit_portfolio_client_session_v1";
+    let sessionId = localStorage.getItem(sessionStorageKey);
+    if (!sessionId || !/^[a-f0-9-]{36}$/i.test(sessionId)) {
+      sessionId = crypto.randomUUID();
+      localStorage.setItem(sessionStorageKey, sessionId);
+    }
     let sessionStarted = false;
     const conversation = [];
     let busy = false;
