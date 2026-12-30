@@ -43,7 +43,9 @@
     const form = assistant.querySelector("#ai-form");
     const input = assistant.querySelector("#ai-input");
     const messagesBox = assistant.querySelector("#ai-messages");
-    const endpoint = "https://rudra-ai-bridge-83vs.onrender.com/v1/chat/completions";
+    const endpoint = "https://rudra-ai-bridge-83vs.onrender.com/v1/portfolio/chat";
+    const sessionId = crypto.randomUUID();
+    let sessionStarted = false;
     const conversation = [];
     let busy = false;
 
@@ -64,7 +66,7 @@ When a visitor wants to hire Mohit or discuss a project, switch into a structure
 4. Summarize the requirements and identify any assumptions or unanswered questions. Never invent a price, delivery date, availability or commitment.
 5. Present a preliminary project brief, not a binding quote. Explain that Mohit must review scope, feasibility, price and timeline.
 6. Ask explicitly whether the visitor approves sending this project brief to Mohit for review. Do not treat silence or vague agreement as approval.
-7. If approved, tell the visitor that the brief is ready for Mohit's review and provide the email and WhatsApp contact links. Do not claim that a Telegram notification was sent or that Mohit has received it unless the system explicitly confirms successful delivery.
+7. When the brief is complete and you ask for explicit approval, append the exact marker [[MOHIT_APPROVAL_REQUIRED]] at the very end of that response. Do not show the marker as ordinary prose. If approved, wait for the website approval control to submit the approval. Never claim delivery before the system confirms it.
 Collect only project-related contact details if the visitor voluntarily offers them; never ask for passwords, payment card details, identity documents or other sensitive information.
 Keep answers concise, friendly and useful. Ask only one question at a time.`;
 
@@ -128,18 +130,45 @@ Keep answers concise, friendly and useful. Ask only one question at a time.`;
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            messages: [{ role: "system", content: systemPrompt }, ...conversation.slice(-12)],
-            temperature: 0.35,
-            max_tokens: 450
+            session_id: sessionId,
+            message: question,
+            ...(sessionStarted ? {} : { system_prompt: systemPrompt })
           })
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data?.error || "The assistant is temporarily unavailable.");
-        const answer = data?.choices?.[0]?.message?.content;
+        sessionStarted = true;
+        const answer = data?.answer;
         if (typeof answer !== "string" || !answer.trim()) throw new Error("I couldn't prepare a reply. Please try again.");
         conversation.push({ role: "assistant", content: answer.trim() });
         renderAssistantText(typing, answer.trim());
         typing.classList.remove("ai-typing");
+        if (data.approval_required) {
+          const approve = document.createElement("button");
+          approve.type = "button";
+          approve.className = "ai-send";
+          approve.textContent = "Approve & send project brief to Mohit";
+          approve.addEventListener("click", async () => {
+            approve.disabled = true;
+            approve.textContent = "Sending securely…";
+            try {
+              const handoff = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ session_id: sessionId, message: "APPROVE_SEND_TO_MOHIT" })
+              });
+              const result = await handoff.json();
+              if (!handoff.ok || !result.delivered) throw new Error(result.error || "Delivery could not be confirmed.");
+              addMessage("Your project brief has been sent to Mohit for review. He will review the scope, feasibility, pricing and timeline.", "assistant");
+              approve.remove();
+            } catch (error) {
+              addMessage("The brief could not be sent yet. Please try again or contact Mohit directly at Mohitrangi387@gmail.com or https://wa.me/918168812507.", "assistant");
+              approve.disabled = false;
+              approve.textContent = "Retry sending approved brief";
+            }
+          });
+          messagesBox.appendChild(approve);
+        }
       } catch (error) {
         conversation.pop();
         typing.textContent = "Sorry, the assistant couldn't connect right now. Please try again in a moment, or contact Mohit directly.";
