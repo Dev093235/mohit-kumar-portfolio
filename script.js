@@ -147,6 +147,16 @@
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Could not load project");
         loading.parentElement.remove();
+        if (Array.isArray(result.projects) && result.projects.length) {
+          projects = result.projects
+            .filter(item => item && typeof item.id === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(item.id))
+            .map(item => ({ id: item.id, name: typeof item.name === "string" && item.name.trim() ? item.name.trim().slice(0, 80) : "Project" }));
+          if (!projects.some(item => item.id === activeProjectId)) {
+            activeProjectId = projects[0]?.id || "default";
+            localStorage.setItem(activeProjectKey, activeProjectId);
+          }
+          renderProjects();
+        }
         (Array.isArray(result.history) ? result.history : []).forEach(entry => {
           if (entry && (entry.role === "user" || entry.role === "assistant") && typeof entry.content === "string") {
             conversation.push({ role: entry.role, content: entry.content });
@@ -324,6 +334,12 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
         const data = await response.json();
         if (!response.ok) throw new Error(data?.error || "The assistant is temporarily unavailable.");
         sessionStarted = true;
+        if (Array.isArray(data.projects) && data.projects.length) {
+          projects = data.projects
+            .filter(item => item && typeof item.id === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(item.id))
+            .map(item => ({ id: item.id, name: typeof item.name === "string" && item.name.trim() ? item.name.trim().slice(0, 80) : "Project" }));
+          renderProjects();
+        }
         const answer = data?.answer;
         if (typeof answer !== "string" || !answer.trim()) throw new Error("I couldn't prepare a reply. Please try again.");
         conversation.push({ role: "assistant", content: answer.trim() });
