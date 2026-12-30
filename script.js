@@ -59,6 +59,24 @@ Do not claim to be Mohit. Say you are the AI assistant on his portfolio.
 For detailed, private or uncertain questions, invite the visitor to contact Mohit directly.
 Keep answers concise and useful. Do not collect or request sensitive personal information.`;
 
+    function renderAssistantText(element, text) {
+      element.replaceChildren();
+      const lines = String(text).split("\\n");
+      lines.forEach((line, index) => {
+        if (index) element.appendChild(document.createElement("br"));
+        const parts = line.split(/(\\*\\*[^*]+\\*\\*)/g);
+        parts.forEach((part) => {
+          if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+            const strong = document.createElement("strong");
+            strong.textContent = part.slice(2, -2);
+            element.appendChild(strong);
+          } else {
+            element.appendChild(document.createTextNode(part));
+          }
+        });
+      });
+    }
+
     function addMessage(text, kind) {
       const item = document.createElement("div");
       item.className = "ai-message ai-message-" + kind;
@@ -111,7 +129,7 @@ Keep answers concise and useful. Do not collect or request sensitive personal in
         const answer = data?.choices?.[0]?.message?.content;
         if (typeof answer !== "string" || !answer.trim()) throw new Error("I couldn't prepare a reply. Please try again.");
         conversation.push({ role: "assistant", content: answer.trim() });
-        typing.textContent = answer.trim();
+        renderAssistantText(typing, answer.trim());
         typing.classList.remove("ai-typing");
       } catch (error) {
         conversation.pop();
