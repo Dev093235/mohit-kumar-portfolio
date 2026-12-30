@@ -96,34 +96,4 @@
 }
 
 
-/* Subtle hero type-and-erase animation */
-.typewriter-line #hero-typewriter {
-  display: inline;
-  padding-right: 0.08em;
-  border-right: 3px solid var(--orange);
-  animation: hero-caret 0.8s steps(1, end) infinite;
-}
-@keyframes hero-caret {
-  50% { border-color: transparent; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .typewriter-line #hero-typewriter {
-    border-right: 0;
-    animation: none;
-  }
-}
-
-
-/* Section heading typewriter: orange phrases only, once on scroll */
-.heading-type {
-  display: inline;
-  padding-right: 0.04em;
-  border-right: 2px solid var(--orange);
-  animation: section-heading-caret 0.85s steps(1, end) infinite;
-}
-@keyframes section-heading-caret {
-  50% { border-color: transparent; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .heading-type { border-right: 0; animation: none; }
-}
+/* Main heading animations run without a cursor. */
