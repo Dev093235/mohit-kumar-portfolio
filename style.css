@@ -97,3 +97,20 @@
 
 
 /* Main heading animations run without a cursor. */
+
+
+/* Make the country label beside the hero role clearly readable */
+.eyebrow-muted {
+  color: #f5f3ef;
+  font-size: 1.08em;
+  font-weight: 700;
+  letter-spacing: 1.35px;
+}
+@media (max-width: 600px) {
+  .eyebrow-muted {
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.25px;
+  }
+}
