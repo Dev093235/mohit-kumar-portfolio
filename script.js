@@ -43,6 +43,38 @@
     const form = assistant.querySelector("#ai-form");
     const input = assistant.querySelector("#ai-input");
     const messagesBox = assistant.querySelector("#ai-messages");
+    let selectedImageDataUrl = "";
+    const imageInput = document.createElement("input");
+    imageInput.type = "file";
+    imageInput.accept = "image/png,image/jpeg,image/webp";
+    imageInput.hidden = true;
+    imageInput.setAttribute("aria-label", "Choose a project reference image");
+    const attachButton = document.createElement("button");
+    attachButton.type = "button";
+    attachButton.className = "ai-attach";
+    attachButton.textContent = "＋";
+    attachButton.setAttribute("aria-label", "Attach reference image");
+    attachButton.title = "Attach a PNG, JPEG or WebP reference image";
+    form.insertBefore(attachButton, input);
+    form.appendChild(imageInput);
+    attachButton.addEventListener("click", () => imageInput.click());
+    imageInput.addEventListener("change", () => {
+      const file = imageInput.files && imageInput.files[0];
+      if (!file) return;
+      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 600 * 1024) {
+        addMessage("Please choose a PNG, JPEG or WebP image smaller than 600 KB.", "assistant");
+        imageInput.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedImageDataUrl = typeof reader.result === "string" ? reader.result : "";
+        attachButton.textContent = selectedImageDataUrl ? "✓" : "＋";
+        attachButton.title = selectedImageDataUrl ? "Reference image attached — tap to replace" : "Attach reference image";
+      };
+      reader.onerror = () => addMessage("I couldn't read that image. Please try another file.", "assistant");
+      reader.readAsDataURL(file);
+    });
     const endpoint = "https://rudra-ai-bridge-83vs.onrender.com/v1/portfolio/chat";
     const sessionStorageKey = "mohit_portfolio_client_session_v1";
     let sessionId = localStorage.getItem(sessionStorageKey);
@@ -50,9 +82,146 @@
       sessionId = crypto.randomUUID();
       localStorage.setItem(sessionStorageKey, sessionId);
     }
+    const projectStoreKey = "mohit_portfolio_projects_v1";
+    let projects = [];
+    try { projects = JSON.parse(localStorage.getItem(projectStoreKey) || "[]"); } catch (_) { projects = []; }
+    if (!Array.isArray(projects)) projects = [];
+    const activeProjectKey = "mohit_portfolio_active_project_v1";
+    let activeProjectId = localStorage.getItem(activeProjectKey);
+    const hasSavedProjectList = projects.length > 0;
+    if (!activeProjectId || !/^[a-zA-Z0-9_-]{1,64}$/.test(activeProjectId)) {
+      // Preserve legacy conversations, which the bridge migrates into "default".
+      activeProjectId = hasSavedProjectList ? projects[0].id : "default";
+      localStorage.setItem(activeProjectKey, activeProjectId);
+    }
+    if (!projects.some(item => item.id === activeProjectId)) {
+      projects.push({ id: activeProjectId, name: activeProjectId === "default" ? "Existing project" : "Project 1" });
+      localStorage.setItem(projectStoreKey, JSON.stringify(projects));
+    }
     let sessionStarted = false;
     const conversation = [];
     let busy = false;
+
+    const projectBar = document.createElement("div");
+    projectBar.className = "ai-project-bar";
+    const projectSelect = document.createElement("select");
+    projectSelect.className = "ai-project-select";
+    projectSelect.setAttribute("aria-label", "Choose project workspace");
+    const newProjectButton = document.createElement("button");
+    newProjectButton.type = "button";
+    newProjectButton.className = "ai-new-project";
+    newProjectButton.textContent = "+ New project";
+    const previewButton = document.createElement("button");
+    previewButton.type = "button";
+    previewButton.className = "ai-new-project ai-preview-project";
+    previewButton.textContent = "Create visual preview";
+    previewButton.title = "Generate a visual design concept for this project";
+    projectBar.append(projectSelect, newProjectButton, previewButton);
+    previewButton.addEventListener("click", async () => {
+      if (busy) return;
+      const brief = window.prompt("What should the visual preview show? (Example: a premium AC & fridge repair website homepage with service cards and separate prices)");
+      if (!brief || !brief.trim()) return;
+      busy = true;
+      previewButton.disabled = true;
+      previewButton.textContent = "Creating…";
+      const loading = addMessage("Creating a visual design preview…", "assistant");
+      try {
+        const response = await fetch("https://rudra-ai-bridge-83vs.onrender.com/v1/portfolio/design-preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId, project_id: activeProjectId, design_prompt: brief.trim() })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.image_data_url) throw new Error(result.error || "Preview generation failed");
+        loading.textContent = "Here is a visual design concept for this project. We can refine it based on your feedback.";
+        const image = document.createElement("img");
+        image.className = "ai-message-image ai-generated-preview";
+        image.src = result.image_data_url;
+        image.alt = "Generated visual design preview for this project";
+        image.loading = "lazy";
+        loading.appendChild(image);
+        loading.classList.remove("ai-typing");
+      } catch (error) {
+        loading.textContent = error.message || "I couldn't create the visual preview right now.";
+        loading.classList.remove("ai-typing");
+        loading.classList.add("ai-message-error");
+      } finally {
+        busy = false;
+        previewButton.disabled = false;
+        previewButton.textContent = "Create visual preview";
+      }
+    });
+    messagesBox.parentNode.insertBefore(projectBar, messagesBox);
+    const renderProjects = () => {
+      projectSelect.replaceChildren();
+      projects.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = item.name;
+        projectSelect.appendChild(option);
+      });
+      projectSelect.value = activeProjectId;
+      localStorage.setItem(projectStoreKey, JSON.stringify(projects));
+    };
+    renderProjects();
+    projectSelect.addEventListener("change", async () => {
+      if (busy) return;
+      activeProjectId = projectSelect.value;
+      localStorage.setItem(activeProjectKey, activeProjectId);
+      messagesBox.replaceChildren();
+      conversation.length = 0;
+      const loading = addMessage("Loading this project's saved conversation…", "assistant");
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: sessionId,
+            message: "__PORTFOLIO_PROJECT_CONTEXT__",
+            project_id: activeProjectId,
+            project_name: projects.find(item => item.id === activeProjectId)?.name || "New project",
+            system_prompt: systemPrompt
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not load project");
+        loading.parentElement.remove();
+        if (Array.isArray(result.projects) && result.projects.length) {
+          projects = result.projects
+            .filter(item => item && typeof item.id === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(item.id))
+            .map(item => ({ id: item.id, name: typeof item.name === "string" && item.name.trim() ? item.name.trim().slice(0, 80) : "Project" }));
+          if (!projects.some(item => item.id === activeProjectId)) {
+            activeProjectId = projects[0]?.id || "default";
+            localStorage.setItem(activeProjectKey, activeProjectId);
+          }
+          renderProjects();
+        }
+        (Array.isArray(result.history) ? result.history : []).forEach(entry => {
+          if (entry && (entry.role === "user" || entry.role === "assistant") && typeof entry.content === "string") {
+            conversation.push({ role: entry.role, content: entry.content });
+            addMessage(entry.content, entry.role);
+          }
+        });
+        if (!conversation.length) addMessage("New project workspace. Tell me what you would like to build.", "assistant");
+        sessionStarted = true;
+      } catch (_) {
+        loading.textContent = "Couldn't load saved messages. You can still continue this project.";
+        loading.classList.add("ai-message-error");
+      }
+    });
+    newProjectButton.addEventListener("click", () => {
+      if (busy) return;
+      const name = window.prompt("Name this project (for example, AC & Fridge Repair):");
+      if (!name || !name.trim()) return;
+      const id = "project-" + crypto.randomUUID();
+      projects.push({ id, name: name.trim().slice(0, 80) });
+      activeProjectId = id;
+      localStorage.setItem(activeProjectKey, id);
+      renderProjects();
+      messagesBox.replaceChildren();
+      conversation.length = 0;
+      addMessage("New project workspace created. Tell me what you would like to build.", "assistant");
+    });
 
     const systemPrompt = `You are the portfolio assistant for Mohit Kumar, an independent software developer from India.
 Answer visitors clearly, warmly and accurately in the language they use (English or Hindi/Hinglish).
@@ -67,6 +236,8 @@ Do not invent client names, revenue, years of experience, qualifications, team s
 Do not claim to be Mohit. Say you are the AI assistant on his portfolio.
 For detailed, private or uncertain questions, invite the visitor to contact Mohit directly.
 When a visitor wants to hire Mohit or discuss a project, act as a patient, professional project consultant and handle the complete discovery conversation from beginning to handoff. The visitor may reveal requirements gradually across many messages; never expect all details in one reply and never rush them.
+MULTI-PROJECT CLIENT WORKSPACES (critical):
+One client may commission multiple independent projects. Keep each project's requirements, assets, pricing discussion, approvals, status and conversation history separate. If the client clearly asks for another project or says “also need”, treat it as a separate project and use a short descriptive project name. If it is unclear whether they are changing the current project or adding another, ask one concise clarification first. Never overwrite or erase earlier project details when a new project begins. When a returning client mentions a project, use only that project's context; never mix medical/e-commerce details with AC/fridge repair details or any other project. Each project needs its own preliminary brief and explicit approval. Completing or deleting one project must not delete another project or the client profile. Never invent project or brand names, location, experience, testimonials or business claims. If a visual logo/design/reference image is requested, do not substitute ASCII art or claim an image was generated; only promise an actual image when the interface supplies one.
 Conversation and discovery rules (priority order — follow these before any lower-priority example):
 A. ALWAYS RESPOND TO THE VISITOR'S ACTUAL LATEST MESSAGE FIRST. Do not force a name-first script. If the visitor says “Hi” and then immediately explains a task (for example, “I need a website for my shop”), acknowledge the task and ask the single most useful next question about that task. Do not return to asking their name first. Their work request takes priority over collecting profile details.
 B. A name is OPTIONAL, never a gate. If the visitor only says “Hi/Hello” and has not stated a need, greet them naturally and invite them to tell you what they would like help with. You may gently ask their name, but do not make it compulsory. If they describe the work at any point, move directly into understanding that work. Ask their name later only when it fits naturally or is useful for the handoff.
@@ -112,13 +283,46 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
       });
     }
 
-    function addMessage(text, kind) {
+    function addMessage(text, kind, imageUrl = "") {
       const item = document.createElement("div");
-      item.className = "ai-message ai-message-" + kind;
-      item.textContent = text;
+      item.className = "ai-message-wrap ai-message-wrap-" + kind;
+      const bubble = document.createElement("div");
+      bubble.className = "ai-message ai-message-" + kind;
+      bubble.textContent = text;
+      if (imageUrl) {
+        const preview = document.createElement("img");
+        preview.className = "ai-message-image";
+        preview.src = imageUrl;
+        preview.alt = "Client-provided project reference";
+        preview.loading = "lazy";
+        bubble.appendChild(document.createTextNode("\\n"));
+        bubble.appendChild(preview);
+      }
+      bubble.setAttribute("tabindex", "0");
+      item.appendChild(bubble);
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "ai-copy";
+      copy.textContent = "Copy";
+      copy.setAttribute("aria-label", "Copy this message");
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(bubble.innerText || bubble.textContent || "");
+          copy.textContent = "Copied";
+          setTimeout(() => { copy.textContent = "Copy"; }, 1400);
+        } catch (_) {
+          const range = document.createRange();
+          range.selectNodeContents(bubble);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          copy.textContent = "Select text";
+        }
+      });
+      item.appendChild(copy);
       messagesBox.appendChild(item);
       messagesBox.scrollTop = messagesBox.scrollHeight;
-      return item;
+      return bubble;
     }
 
     function setOpen(open) {
@@ -140,12 +344,16 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
       event.preventDefault();
       const question = input.value.trim();
       if (!question || busy) return;
-      addMessage(question, "user");
+      const imageForMessage = selectedImageDataUrl;
+      addMessage(question, "user", imageForMessage);
       input.value = "";
+      selectedImageDataUrl = "";
+      imageInput.value = "";
+      attachButton.textContent = "＋";
       busy = true;
       const typing = addMessage("Thinking…", "assistant");
       typing.classList.add("ai-typing");
-      const sendButton = form.querySelector("button");
+      const sendButton = form.querySelector('button[type="submit"]');
       sendButton.disabled = true;
       conversation.push({ role: "user", content: question });
 
@@ -156,12 +364,21 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
           body: JSON.stringify({
             session_id: sessionId,
             message: question,
+            project_id: activeProjectId,
+            project_name: projects.find(item => item.id === activeProjectId)?.name || "New project",
+            ...(imageForMessage ? { image_data_url: imageForMessage } : {}),
             ...(sessionStarted ? {} : { system_prompt: systemPrompt })
           })
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data?.error || "The assistant is temporarily unavailable.");
         sessionStarted = true;
+        if (Array.isArray(data.projects) && data.projects.length) {
+          projects = data.projects
+            .filter(item => item && typeof item.id === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(item.id))
+            .map(item => ({ id: item.id, name: typeof item.name === "string" && item.name.trim() ? item.name.trim().slice(0, 80) : "Project" }));
+          renderProjects();
+        }
         const answer = data?.answer;
         if (typeof answer !== "string" || !answer.trim()) throw new Error("I couldn't prepare a reply. Please try again.");
         conversation.push({ role: "assistant", content: answer.trim() });
@@ -179,12 +396,20 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
               const deletion = await fetch(endpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ session_id: sessionId, message: "CONFIRM_DELETE_PORTFOLIO_DATA" })
+                body: JSON.stringify({ session_id: sessionId, message: "CONFIRM_DELETE_PORTFOLIO_PROJECT:" + activeProjectId, project_id: activeProjectId })
               });
               const result = await deletion.json();
               if (!deletion.ok || !result.deleted) throw new Error(result.error || "Deletion could not be confirmed.");
-              localStorage.removeItem(sessionStorageKey);
-              addMessage("The saved enquiry and project conversation have been deleted.", "assistant");
+              projects = projects.filter(item => item.id !== activeProjectId);
+              if (!projects.length) {
+                projects = [{ id: "default", name: "New project" }];
+              }
+              activeProjectId = projects[0].id;
+              localStorage.setItem(activeProjectKey, activeProjectId);
+              renderProjects();
+              messagesBox.replaceChildren();
+              conversation.length = 0;
+              addMessage("That project's saved details have been deleted. Your other project workspaces are preserved.", "assistant");
               removeSavedData.remove();
             } catch (error) {
               addMessage("Saved data could not be deleted yet. Please try again.", "assistant");
@@ -206,7 +431,7 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
               const handoff = await fetch(endpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ session_id: sessionId, message: "APPROVE_SEND_TO_MOHIT" })
+                body: JSON.stringify({ session_id: sessionId, message: "APPROVE_SEND_TO_MOHIT", project_id: activeProjectId })
               });
               const result = await handoff.json();
               if (!handoff.ok || !result.delivered) throw new Error(result.error || "Delivery could not be confirmed.");
