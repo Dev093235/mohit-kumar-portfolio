@@ -42,3 +42,13 @@
 .ai-disclaimer{margin:0;padding:0 13px 11px;background:#151c26;color:#747f8d;font-size:8px;line-height:1.5}
 @media(max-width:600px){.ai-assistant{right:12px;bottom:14px}.ai-panel{bottom:62px;height:min(500px,calc(100dvh - 100px))}.ai-launcher{min-height:46px;padding-inline:14px}.quick-contact{right:12px;bottom:70px;gap:6px;padding:6px}.quick-contact-link{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){.ai-launcher{transition:none}}
+
+/* Per-message selection and copy controls */
+.ai-message-wrap{display:flex;flex-direction:column;gap:4px;max-width:90%;min-width:0;user-select:text;-webkit-user-select:text}
+.ai-message-wrap-assistant{align-self:flex-start;align-items:flex-start}
+.ai-message-wrap-user{align-self:flex-end;align-items:flex-end}
+.ai-message-wrap .ai-message{max-width:100%;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+.ai-copy{border:0;background:transparent;color:#9da8b6;font:600 9px var(--body);padding:3px 6px;border-radius:5px;cursor:pointer}
+.ai-copy:hover,.ai-copy:focus-visible{color:var(--orange);background:#ffffff0d}
+.ai-messages{user-select:none;-webkit-user-select:none}
+.ai-message{user-select:text;-webkit-user-select:text}

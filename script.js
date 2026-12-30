@@ -114,11 +114,35 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
 
     function addMessage(text, kind) {
       const item = document.createElement("div");
-      item.className = "ai-message ai-message-" + kind;
-      item.textContent = text;
+      item.className = "ai-message-wrap ai-message-wrap-" + kind;
+      const bubble = document.createElement("div");
+      bubble.className = "ai-message ai-message-" + kind;
+      bubble.textContent = text;
+      bubble.setAttribute("tabindex", "0");
+      item.appendChild(bubble);
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "ai-copy";
+      copy.textContent = "Copy";
+      copy.setAttribute("aria-label", "Copy this message");
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(bubble.innerText || bubble.textContent || "");
+          copy.textContent = "Copied";
+          setTimeout(() => { copy.textContent = "Copy"; }, 1400);
+        } catch (_) {
+          const range = document.createRange();
+          range.selectNodeContents(bubble);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          copy.textContent = "Select text";
+        }
+      });
+      item.appendChild(copy);
       messagesBox.appendChild(item);
       messagesBox.scrollTop = messagesBox.scrollHeight;
-      return item;
+      return bubble;
     }
 
     function setOpen(open) {
