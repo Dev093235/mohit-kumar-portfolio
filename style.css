@@ -42,3 +42,55 @@
 .ai-disclaimer{margin:0;padding:0 13px 11px;background:#151c26;color:#747f8d;font-size:8px;line-height:1.5}
 @media(max-width:600px){.ai-assistant{right:12px;bottom:14px}.ai-panel{bottom:62px;height:min(500px,calc(100dvh - 100px))}.ai-launcher{min-height:46px;padding-inline:14px}.quick-contact{right:12px;bottom:70px;gap:6px;padding:6px}.quick-contact-link{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){.ai-launcher{transition:none}}
+
+
+
+/* Mobile text contrast pass — keep every font size unchanged */
+@media (max-width: 600px) {
+  .section-label,
+  .eyebrow,
+  .project-overline,
+  .cap-number,
+  .about-facts b,
+  .project-info > a,
+  .cap-icon {
+    color: #ffad7b;
+  }
+  .hero-description,
+  .about-copy p,
+  .section-heading p,
+  .approach-heading p,
+  .project-info p,
+  .work-note,
+  .capability-grid p,
+  .contact-main > p {
+    color: #c4c9d2;
+  }
+  .hero-meta,
+  .expertise-strip,
+  .project-number,
+  .project-category,
+  .contact-hint,
+  .contact-aside small,
+  .site-footer {
+    color: #aeb5c0;
+  }
+  .about-facts span {
+    color: #e0e3e8;
+  }
+  .visual-top,
+  .process-step span,
+  .visual-caption small {
+    color: #aeb6c2;
+  }
+  .brand-copy small {
+    color: #a5adb9;
+  }
+  .ai-heading span,
+  .ai-disclaimer {
+    color: #aab3bf;
+  }
+  .ai-message-assistant {
+    color: #f0f2f5;
+  }
+}
