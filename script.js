@@ -56,12 +56,14 @@
     if (!Array.isArray(projects)) projects = [];
     const activeProjectKey = "mohit_portfolio_active_project_v1";
     let activeProjectId = localStorage.getItem(activeProjectKey);
+    const hasSavedProjectList = projects.length > 0;
     if (!activeProjectId || !/^[a-zA-Z0-9_-]{1,64}$/.test(activeProjectId)) {
-      activeProjectId = "project-" + crypto.randomUUID();
+      // Preserve legacy conversations, which the bridge migrates into "default".
+      activeProjectId = hasSavedProjectList ? projects[0].id : "default";
       localStorage.setItem(activeProjectKey, activeProjectId);
     }
     if (!projects.some(item => item.id === activeProjectId)) {
-      projects.push({ id: activeProjectId, name: "Project 1" });
+      projects.push({ id: activeProjectId, name: activeProjectId === "default" ? "Existing project" : "Project 1" });
       localStorage.setItem(projectStoreKey, JSON.stringify(projects));
     }
     let sessionStarted = false;
