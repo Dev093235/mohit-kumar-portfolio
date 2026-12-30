@@ -345,8 +345,16 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
               });
               const result = await deletion.json();
               if (!deletion.ok || !result.deleted) throw new Error(result.error || "Deletion could not be confirmed.");
-              localStorage.removeItem(sessionStorageKey);
-              addMessage("The saved enquiry and project conversation have been deleted.", "assistant");
+              projects = projects.filter(item => item.id !== activeProjectId);
+              if (!projects.length) {
+                projects = [{ id: "default", name: "New project" }];
+              }
+              activeProjectId = projects[0].id;
+              localStorage.setItem(activeProjectKey, activeProjectId);
+              renderProjects();
+              messagesBox.replaceChildren();
+              conversation.length = 0;
+              addMessage("That project's saved details have been deleted. Your other project workspaces are preserved.", "assistant");
               removeSavedData.remove();
             } catch (error) {
               addMessage("Saved data could not be deleted yet. Please try again.", "assistant");
