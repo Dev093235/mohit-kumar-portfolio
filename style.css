@@ -52,3 +52,8 @@
 .ai-copy:hover,.ai-copy:focus-visible{color:var(--orange);background:#ffffff0d}
 .ai-messages{user-select:none;-webkit-user-select:none}
 .ai-message{user-select:text;-webkit-user-select:text}
+
+.ai-project-bar{display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid var(--line);background:#101720}
+.ai-project-select{flex:1;min-width:0;height:32px;padding:0 9px;border:1px solid #ffffff20;border-radius:8px;background:#0c1118;color:#e8e9ed;font:10px var(--body)}
+.ai-new-project{height:32px;padding:0 10px;border:1px solid #f18a4c70;border-radius:8px;background:#f18a4c16;color:var(--orange);font:600 9px var(--body);white-space:nowrap;cursor:pointer}
+.ai-new-project:hover{background:#f18a4c2b}
