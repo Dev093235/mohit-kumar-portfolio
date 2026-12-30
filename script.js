@@ -32,6 +32,41 @@
     }, 1800);
   }
 
+
+  const headingTargets = document.querySelectorAll(".heading-type");
+  if (headingTargets.length) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    headingTargets.forEach((target) => {
+      const phrase = target.dataset.typeText || "";
+      if (reducedMotion) {
+        target.textContent = phrase;
+        return;
+      }
+      target.textContent = "";
+    });
+
+    if (!reducedMotion && "IntersectionObserver" in window) {
+      const headingObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const target = entry.target;
+          const phrase = target.dataset.typeText || "";
+          let index = 0;
+          const typeNext = () => {
+            index += 1;
+            target.textContent = phrase.slice(0, index);
+            if (index < phrase.length) window.setTimeout(typeNext, 62);
+          };
+          typeNext();
+          observer.unobserve(target);
+        });
+      }, { threshold: 0.55 });
+      headingTargets.forEach((target) => headingObserver.observe(target));
+    } else if (!reducedMotion) {
+      headingTargets.forEach((target) => { target.textContent = target.dataset.typeText || ""; });
+    }
+  }
+
   const closeMenu = () => {
     menu.setAttribute("aria-expanded", "false");
     menu.setAttribute("aria-label", "Open navigation");
