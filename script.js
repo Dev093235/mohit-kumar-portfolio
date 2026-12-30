@@ -50,9 +50,68 @@
       sessionId = crypto.randomUUID();
       localStorage.setItem(sessionStorageKey, sessionId);
     }
+    const projectStoreKey = "mohit_portfolio_projects_v1";
+    let projects = [];
+    try { projects = JSON.parse(localStorage.getItem(projectStoreKey) || "[]"); } catch (_) { projects = []; }
+    if (!Array.isArray(projects)) projects = [];
+    const activeProjectKey = "mohit_portfolio_active_project_v1";
+    let activeProjectId = localStorage.getItem(activeProjectKey);
+    if (!activeProjectId || !/^[a-zA-Z0-9_-]{1,64}$/.test(activeProjectId)) {
+      activeProjectId = "project-" + crypto.randomUUID();
+      localStorage.setItem(activeProjectKey, activeProjectId);
+    }
+    if (!projects.some(item => item.id === activeProjectId)) {
+      projects.push({ id: activeProjectId, name: "Project 1" });
+      localStorage.setItem(projectStoreKey, JSON.stringify(projects));
+    }
     let sessionStarted = false;
     const conversation = [];
     let busy = false;
+
+    const projectBar = document.createElement("div");
+    projectBar.className = "ai-project-bar";
+    const projectSelect = document.createElement("select");
+    projectSelect.className = "ai-project-select";
+    projectSelect.setAttribute("aria-label", "Choose project workspace");
+    const newProjectButton = document.createElement("button");
+    newProjectButton.type = "button";
+    newProjectButton.className = "ai-new-project";
+    newProjectButton.textContent = "+ New project";
+    projectBar.append(projectSelect, newProjectButton);
+    messagesBox.parentNode.insertBefore(projectBar, messagesBox);
+    const renderProjects = () => {
+      projectSelect.replaceChildren();
+      projects.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = item.name;
+        projectSelect.appendChild(option);
+      });
+      projectSelect.value = activeProjectId;
+      localStorage.setItem(projectStoreKey, JSON.stringify(projects));
+    };
+    renderProjects();
+    projectSelect.addEventListener("change", () => {
+      if (busy) return;
+      activeProjectId = projectSelect.value;
+      localStorage.setItem(activeProjectKey, activeProjectId);
+      messagesBox.replaceChildren();
+      conversation.length = 0;
+      addMessage("Switched project workspace. Its conversation will continue separately.", "assistant");
+    });
+    newProjectButton.addEventListener("click", () => {
+      if (busy) return;
+      const name = window.prompt("Name this project (for example, AC & Fridge Repair):");
+      if (!name || !name.trim()) return;
+      const id = "project-" + crypto.randomUUID();
+      projects.push({ id, name: name.trim().slice(0, 80) });
+      activeProjectId = id;
+      localStorage.setItem(activeProjectKey, id);
+      renderProjects();
+      messagesBox.replaceChildren();
+      conversation.length = 0;
+      addMessage("New project workspace created. Tell me what you would like to build.", "assistant");
+    });
 
     const systemPrompt = `You are the portfolio assistant for Mohit Kumar, an independent software developer from India.
 Answer visitors clearly, warmly and accurately in the language they use (English or Hindi/Hinglish).
@@ -182,6 +241,8 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
           body: JSON.stringify({
             session_id: sessionId,
             message: question,
+            project_id: activeProjectId,
+            project_name: projects.find(item => item.id === activeProjectId)?.name || "New project",
             ...(sessionStarted ? {} : { system_prompt: systemPrompt })
           })
         });
