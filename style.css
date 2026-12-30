@@ -44,60 +44,53 @@
 @media(prefers-reduced-motion:reduce){.ai-launcher{transition:none}}
 
 
-/* Mobile readability pass — preserve the existing visual direction */
+
+/* Mobile text contrast pass — keep every font size unchanged */
 @media (max-width: 600px) {
   .section-label,
-  .eyebrow {
-    font-size: 10px;
-    line-height: 1.6;
-    letter-spacing: 1.35px;
+  .eyebrow,
+  .project-overline,
+  .cap-number,
+  .about-facts b,
+  .project-info > a,
+  .cap-icon {
+    color: #ffad7b;
   }
-  .hero-description { font-size: 15px; line-height: 1.8; }
-  .hero-meta { font-size: 9px; line-height: 1.7; letter-spacing: 1.1px; }
-  .visual-top { font-size: 10px; letter-spacing: 1.5px; }
-  .process-step { padding: 14px 0; }
-  .process-step small { font-size: 12px; }
-  .process-step b { font-size: 15px; }
-  .process-step span { font-size: 12px; line-height: 1.5; }
-  .visual-caption b { font-size: 12px; line-height: 1.5; }
-  .visual-caption small { font-size: 10px; line-height: 1.5; }
-  .expertise-strip {
-    gap: 10px 13px;
-    padding: 20px 14px;
-    font-size: 9px;
-    line-height: 1.8;
-    letter-spacing: 1.1px;
-  }
-  .about-copy p { font-size: 14px; line-height: 1.85; }
-  .about-copy .intro-copy { font-size: 16px; line-height: 1.7; }
-  .about-facts { margin-top: 24px; }
-  .about-facts div { grid-template-columns: 34px 1fr; gap: 10px; padding: 15px 0; }
-  .about-facts b { font-size: 12px; }
-  .about-facts span { font-size: 13px; line-height: 1.7; }
+  .hero-description,
+  .about-copy p,
   .section-heading p,
-  .approach-heading p { font-size: 14px; line-height: 1.8; }
+  .approach-heading p,
+  .project-info p,
+  .work-note,
+  .capability-grid p,
+  .contact-main > p {
+    color: #c4c9d2;
+  }
+  .hero-meta,
+  .expertise-strip,
   .project-number,
-  .project-category { font-size: 10px; line-height: 1.6; letter-spacing: 1.2px; }
-  .project-info { padding: 20px 18px; }
-  .project-overline { font-size: 10px; letter-spacing: 1.4px; }
-  .project-info h3 { font-size: 20px; line-height: 1.3; }
-  .project-info p { font-size: 14px; line-height: 1.8; }
-  .project-info > a { font-size: 13px; }
-  .work-note { font-size: 12px; line-height: 1.8; }
-  .cap-number { font-size: 12px; }
-  .capability-grid h3 { font-size: 15px; line-height: 1.4; }
-  .capability-grid p { font-size: 13px; line-height: 1.75; }
-  .contact-main > p { font-size: 14px; line-height: 1.85; }
-  .contact-hint { font-size: 11px; line-height: 1.6; }
-  .contact-aside > span { font-size: 11px; }
-  .contact-aside small { font-size: 10px; line-height: 1.8; }
-  .button { font-size: 12px; }
-  .site-footer { font-size: 11px; line-height: 1.7; }
-  .brand-copy { font-size: 10px; }
-  .brand-copy small { font-size: 9px; }
-  .ai-heading strong { font-size: 13px; }
-  .ai-heading span { font-size: 11px; }
-  .ai-message { font-size: 13px; line-height: 1.65; }
-  .ai-form textarea { font-size: 13px; }
-  .ai-disclaimer { font-size: 10px; line-height: 1.6; }
+  .project-category,
+  .contact-hint,
+  .contact-aside small,
+  .site-footer {
+    color: #aeb5c0;
+  }
+  .about-facts span {
+    color: #e0e3e8;
+  }
+  .visual-top,
+  .process-step span,
+  .visual-caption small {
+    color: #aeb6c2;
+  }
+  .brand-copy small {
+    color: #a5adb9;
+  }
+  .ai-heading span,
+  .ai-disclaimer {
+    color: #aab3bf;
+  }
+  .ai-message-assistant {
+    color: #f0f2f5;
+  }
 }
