@@ -61,3 +61,8 @@
 .ai-attach{width:36px;height:39px;flex:0 0 36px;border:1px solid #ffffff20;border-radius:10px;background:#202936;color:var(--orange);font-size:20px;cursor:pointer}
 .ai-attach:hover{border-color:var(--orange)}
 .ai-message-image{display:block;width:min(100%,240px);max-height:190px;object-fit:contain;margin-top:8px;border-radius:8px;border:1px solid #ffffff20}
+
+.ai-preview-project{flex:0 0 auto;padding-inline:9px}
+.ai-preview-project:disabled{opacity:.55;cursor:wait}
+.ai-generated-preview{width:min(100%,520px);max-height:none;object-fit:contain}
+@media(max-width:480px){.ai-project-bar{flex-wrap:wrap}.ai-project-select{flex:1 1 100%}.ai-new-project,.ai-preview-project{flex:1 1 auto}}

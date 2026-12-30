@@ -111,7 +111,46 @@
     newProjectButton.type = "button";
     newProjectButton.className = "ai-new-project";
     newProjectButton.textContent = "+ New project";
-    projectBar.append(projectSelect, newProjectButton);
+    const previewButton = document.createElement("button");
+    previewButton.type = "button";
+    previewButton.className = "ai-new-project ai-preview-project";
+    previewButton.textContent = "Create visual preview";
+    previewButton.title = "Generate a visual design concept for this project";
+    projectBar.append(projectSelect, newProjectButton, previewButton);
+    previewButton.addEventListener("click", async () => {
+      if (busy) return;
+      const brief = window.prompt("What should the visual preview show? (Example: a premium AC & fridge repair website homepage with service cards and separate prices)");
+      if (!brief || !brief.trim()) return;
+      busy = true;
+      previewButton.disabled = true;
+      previewButton.textContent = "Creating…";
+      const loading = addMessage("Creating a visual design preview…", "assistant");
+      try {
+        const response = await fetch("https://rudra-ai-bridge-83vs.onrender.com/v1/portfolio/design-preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId, project_id: activeProjectId, design_prompt: brief.trim() })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.image_data_url) throw new Error(result.error || "Preview generation failed");
+        loading.textContent = "Here is a visual design concept for this project. We can refine it based on your feedback.";
+        const image = document.createElement("img");
+        image.className = "ai-message-image ai-generated-preview";
+        image.src = result.image_data_url;
+        image.alt = "Generated visual design preview for this project";
+        image.loading = "lazy";
+        loading.appendChild(image);
+        loading.classList.remove("ai-typing");
+      } catch (error) {
+        loading.textContent = error.message || "I couldn't create the visual preview right now.";
+        loading.classList.remove("ai-typing");
+        loading.classList.add("ai-message-error");
+      } finally {
+        busy = false;
+        previewButton.disabled = false;
+        previewButton.textContent = "Create visual preview";
+      }
+    });
     messagesBox.parentNode.insertBefore(projectBar, messagesBox);
     const renderProjects = () => {
       projectSelect.replaceChildren();
