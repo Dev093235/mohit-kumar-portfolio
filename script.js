@@ -43,6 +43,38 @@
     const form = assistant.querySelector("#ai-form");
     const input = assistant.querySelector("#ai-input");
     const messagesBox = assistant.querySelector("#ai-messages");
+    let selectedImageDataUrl = "";
+    const imageInput = document.createElement("input");
+    imageInput.type = "file";
+    imageInput.accept = "image/png,image/jpeg,image/webp";
+    imageInput.hidden = true;
+    imageInput.setAttribute("aria-label", "Choose a project reference image");
+    const attachButton = document.createElement("button");
+    attachButton.type = "button";
+    attachButton.className = "ai-attach";
+    attachButton.textContent = "＋";
+    attachButton.setAttribute("aria-label", "Attach reference image");
+    attachButton.title = "Attach a PNG, JPEG or WebP reference image";
+    form.insertBefore(attachButton, input);
+    form.appendChild(imageInput);
+    attachButton.addEventListener("click", () => imageInput.click());
+    imageInput.addEventListener("change", () => {
+      const file = imageInput.files && imageInput.files[0];
+      if (!file) return;
+      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 600 * 1024) {
+        addMessage("Please choose a PNG, JPEG or WebP image smaller than 600 KB.", "assistant");
+        imageInput.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedImageDataUrl = typeof reader.result === "string" ? reader.result : "";
+        attachButton.textContent = selectedImageDataUrl ? "✓" : "＋";
+        attachButton.title = selectedImageDataUrl ? "Reference image attached — tap to replace" : "Attach reference image";
+      };
+      reader.onerror = () => addMessage("I couldn't read that image. Please try another file.", "assistant");
+      reader.readAsDataURL(file);
+    });
     const endpoint = "https://rudra-ai-bridge-83vs.onrender.com/v1/portfolio/chat";
     const sessionStorageKey = "mohit_portfolio_client_session_v1";
     let sessionId = localStorage.getItem(sessionStorageKey);
@@ -202,12 +234,21 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
       });
     }
 
-    function addMessage(text, kind) {
+    function addMessage(text, kind, imageUrl = "") {
       const item = document.createElement("div");
       item.className = "ai-message-wrap ai-message-wrap-" + kind;
       const bubble = document.createElement("div");
       bubble.className = "ai-message ai-message-" + kind;
       bubble.textContent = text;
+      if (imageUrl) {
+        const preview = document.createElement("img");
+        preview.className = "ai-message-image";
+        preview.src = imageUrl;
+        preview.alt = "Client-provided project reference";
+        preview.loading = "lazy";
+        bubble.appendChild(document.createTextNode("\\n"));
+        bubble.appendChild(preview);
+      }
       bubble.setAttribute("tabindex", "0");
       item.appendChild(bubble);
       const copy = document.createElement("button");
@@ -254,12 +295,16 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
       event.preventDefault();
       const question = input.value.trim();
       if (!question || busy) return;
-      addMessage(question, "user");
+      const imageForMessage = selectedImageDataUrl;
+      addMessage(question, "user", imageForMessage);
       input.value = "";
+      selectedImageDataUrl = "";
+      imageInput.value = "";
+      attachButton.textContent = "＋";
       busy = true;
       const typing = addMessage("Thinking…", "assistant");
       typing.classList.add("ai-typing");
-      const sendButton = form.querySelector("button");
+      const sendButton = form.querySelector('button[type="submit"]');
       sendButton.disabled = true;
       conversation.push({ role: "user", content: question });
 
@@ -272,6 +317,7 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
             message: question,
             project_id: activeProjectId,
             project_name: projects.find(item => item.id === activeProjectId)?.name || "New project",
+            ...(imageForMessage ? { image_data_url: imageForMessage } : {}),
             ...(sessionStarted ? {} : { system_prompt: systemPrompt })
           })
         });
