@@ -14,6 +14,12 @@ python -m http.server 8000
 ```
 
 ## Before publishing
-- Replace `YOUR_EMAIL_HERE` in `index.html` with the email address intended for public contact.
+- Confirm the public contact details are correct before publishing.
 - Confirm all project descriptions and links are accurate and suitable for public display.
+
+## Contact
+- Email: Mohitrangi387@gmail.com
+- WhatsApp: https://wa.me/918168812507
+
+The portfolio is not deployed yet. Deploy only after final review and approval.
 - This is a static HTML/CSS/JavaScript site; no build step is required.
