@@ -266,7 +266,7 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
               const deletion = await fetch(endpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ session_id: sessionId, message: "CONFIRM_DELETE_PORTFOLIO_DATA" })
+                body: JSON.stringify({ session_id: sessionId, message: "CONFIRM_DELETE_PORTFOLIO_PROJECT:" + activeProjectId, project_id: activeProjectId })
               });
               const result = await deletion.json();
               if (!deletion.ok || !result.deleted) throw new Error(result.error || "Deletion could not be confirmed.");
@@ -293,7 +293,7 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
               const handoff = await fetch(endpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ session_id: sessionId, message: "APPROVE_SEND_TO_MOHIT" })
+                body: JSON.stringify({ session_id: sessionId, message: "APPROVE_SEND_TO_MOHIT", project_id: activeProjectId })
               });
               const result = await handoff.json();
               if (!handoff.ok || !result.delivered) throw new Error(result.error || "Delivery could not be confirmed.");
