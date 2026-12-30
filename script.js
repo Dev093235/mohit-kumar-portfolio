@@ -3,6 +3,35 @@
   const nav = document.querySelector("#primary-nav");
   if (!menu || !nav) return;
 
+  const heroText = document.querySelector("#hero-typewriter");
+  if (heroText && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const phrase = "move ideas forward.";
+    let position = phrase.length;
+    let deleting = false;
+
+    const typeLoop = () => {
+      if (!deleting && position === phrase.length) {
+        deleting = true;
+        window.setTimeout(typeLoop, 1500);
+        return;
+      }
+      if (deleting && position === 0) {
+        deleting = false;
+        window.setTimeout(typeLoop, 450);
+        return;
+      }
+
+      position += deleting ? -1 : 1;
+      heroText.textContent = phrase.slice(0, position);
+      window.setTimeout(typeLoop, deleting ? 48 : 92);
+    };
+
+    window.setTimeout(() => {
+      deleting = true;
+      typeLoop();
+    }, 1800);
+  }
+
   const closeMenu = () => {
     menu.setAttribute("aria-expanded", "false");
     menu.setAttribute("aria-label", "Open navigation");
