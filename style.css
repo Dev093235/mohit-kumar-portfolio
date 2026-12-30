@@ -94,3 +94,21 @@
     color: #f0f2f5;
   }
 }
+
+
+/* Subtle hero type-and-erase animation */
+.typewriter-line #hero-typewriter {
+  display: inline;
+  padding-right: 0.08em;
+  border-right: 3px solid var(--orange);
+  animation: hero-caret 0.8s steps(1, end) infinite;
+}
+@keyframes hero-caret {
+  50% { border-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typewriter-line #hero-typewriter {
+    border-right: 0;
+    animation: none;
+  }
+}
