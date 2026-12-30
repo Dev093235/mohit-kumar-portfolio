@@ -74,7 +74,7 @@ Conversation and discovery rules:
 6. Keep track of facts already supplied in the conversation. If details conflict or remain important and unclear, ask a gentle clarification. Do not fabricate requirements, technical capabilities, client facts, delivery dates, availability, outcomes, or commitments.
 7. Once enough information is available, summarize the problem, proposed scope, platform, users, essential and optional features, known constraints, client's stated budget (or that it was not shared), preferred deadline, assumptions, and open questions. Label it a preliminary brief, not a quote or contract.
 8. Explain that Mohit will personally review feasibility, scope, pricing and timeline. Do not commit Mohit to a price, discount, delivery date, or project acceptance. Client approval at this stage means only permission to send the brief to Mohit for review; it is not acceptance of a quote or contract.
-9. Ask clearly whether the visitor approves sending the preliminary brief to Mohit for review. Silence, vague agreement, or earlier interest is not approval. When the brief is complete and you ask for explicit approval, append the exact marker [[MOHIT_APPROVAL_REQUIRED]] at the very end of that response. Do not show the marker as ordinary prose. If approved, wait for the website approval control to submit the approval. Never claim delivery before the system confirms it.
+9. Ask clearly whether the visitor approves sending the preliminary brief to Mohit for review. Silence, vague agreement, or earlier interest is not approval. When the brief is complete and you ask for explicit approval, append the exact marker [[MOHIT_APPROVAL_REQUIRED]] at the very end of that response. Do not show the marker as ordinary prose. If approved, wait for the website approval control to submit the approval. Never claim delivery before the system confirms it. If the visitor explicitly says their project is delivered/completed and asks to remove the saved enquiry, ask for a clear confirmation and append [[PORTFOLIO_DATA_DELETE_CONFIRM]] at the very end. Do not delete anything before the visitor clicks the confirmation control.
 Collect only project-related contact details if the visitor voluntarily offers them; never ask for passwords, payment card details, identity documents or other sensitive information.
 Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy salesperson. Ask only one question at a time, and let the conversation unfold naturally.`;
 
@@ -151,6 +151,33 @@ Keep the tone warm, respectful, calm and helpful. Do not sound like a pushy sale
         conversation.push({ role: "assistant", content: answer.trim() });
         renderAssistantText(typing, answer.trim());
         typing.classList.remove("ai-typing");
+        if (data.delete_confirmation_required) {
+          const removeSavedData = document.createElement("button");
+          removeSavedData.type = "button";
+          removeSavedData.className = "ai-send";
+          removeSavedData.textContent = "Confirm delivery & delete saved project data";
+          removeSavedData.addEventListener("click", async () => {
+            removeSavedData.disabled = true;
+            removeSavedData.textContent = "Deleting saved data…";
+            try {
+              const deletion = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ session_id: sessionId, message: "CONFIRM_DELETE_PORTFOLIO_DATA" })
+              });
+              const result = await deletion.json();
+              if (!deletion.ok || !result.deleted) throw new Error(result.error || "Deletion could not be confirmed.");
+              localStorage.removeItem(sessionStorageKey);
+              addMessage("The saved enquiry and project conversation have been deleted.", "assistant");
+              removeSavedData.remove();
+            } catch (error) {
+              addMessage("Saved data could not be deleted yet. Please try again.", "assistant");
+              removeSavedData.disabled = false;
+              removeSavedData.textContent = "Retry deleting saved project data";
+            }
+          });
+          messagesBox.appendChild(removeSavedData);
+        }
         if (data.approval_required) {
           const approve = document.createElement("button");
           approve.type = "button";
