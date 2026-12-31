@@ -4,7 +4,7 @@
   const clearButton = document.querySelector("#clear-token");
   const message = document.querySelector("#message");
   const results = document.querySelector("#results");
-  const endpoint = "https://rudra-ai-bridge-83vs.onrender.com/internal/portfolio/audit";
+  const endpoint = "https://rudra-ai-bridge-gesq.onrender.com/internal/portfolio/audit";
 
   function node(tag, className, content) {
     const element = document.createElement(tag);
