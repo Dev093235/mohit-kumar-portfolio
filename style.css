@@ -117,3 +117,10 @@
 
 /* BlueBird Digitals client project card */
 .project-bluebird{background:linear-gradient(135deg,#315b88,#14243a)}
+
+
+/* Balanced four-project layout: a clean 2 × 2 grid on desktop. */
+@media (min-width: 851px) {
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-visual { min-height: 210px; }
+}
