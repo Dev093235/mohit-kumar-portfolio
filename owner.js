@@ -86,6 +86,7 @@
         : error.message;
       message.className = "notice error";
     } finally {
+      tokenInput.value = "";
       runButton.disabled = false;
       runButton.textContent = "Run portfolio audit";
     }
