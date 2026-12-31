@@ -95,7 +95,7 @@
     const form = assistant.querySelector("#ai-form");
     const input = assistant.querySelector("#ai-input");
     const messagesBox = assistant.querySelector("#ai-messages");
-    const endpoint = "https://rudra-ai-bridge-83vs.onrender.com/v1/portfolio/chat";
+    const endpoint = "https://rudra-ai-bridge-gesq.onrender.com/v1/portfolio/chat";
     const sessionStorageKey = "mohit_portfolio_client_session_v1";
     let sessionId = localStorage.getItem(sessionStorageKey);
     if (!sessionId || !/^[a-f0-9-]{36}$/i.test(sessionId)) {
