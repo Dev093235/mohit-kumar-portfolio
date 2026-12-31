@@ -6,6 +6,7 @@ A responsive personal portfolio website for Mohit Kumar, highlighting live websi
 - Grewal Protection Hub: https://grewal-protection-hub-demo.onrender.com
 - BrewTon Cafe: https://brewton-cafe-backup.onrender.com
 - TR Sawariya Studio: https://tr-sawariya-studio.onrender.com
+- BlueBird Digitals: https://bluebirddigitals.com
 
 ## Run locally
 Open `index.html` in a browser or run:
