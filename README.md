@@ -1,8 +1,8 @@
 # Mohit Kumar — Personal Portfolio
 
-A responsive personal portfolio website for Mohit Kumar, highlighting live website projects and software development focus areas.
+A responsive personal portfolio website for Mohit Kumar, highlighting selected website projects and software development focus areas.
 
-## Live projects
+## Selected project links
 - Grewal Protection Hub: https://grewal-protection-hub-demo.onrender.com
 - BrewTon Cafe: https://brewton-cafe-backup.onrender.com
 - TR Sawariya Studio: https://tr-sawariya-studio.onrender.com
@@ -22,5 +22,5 @@ python -m http.server 8000
 - Email: Mohitrangi387@gmail.com
 - WhatsApp: https://wa.me/918168812507
 
-The portfolio is not deployed yet. Deploy only after final review and approval.
+The public portfolio URL is https://mohit-kumar-portfolio-9qi2.onrender.com/. Confirm current deployment status and project-link availability before describing any project as live.
 - This is a static HTML/CSS/JavaScript site; no build step is required.
