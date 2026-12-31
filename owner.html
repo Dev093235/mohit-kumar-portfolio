@@ -18,9 +18,9 @@
   <div class="top"><div><div class="eyebrow">PRIVATE WORKSPACE · READ ONLY</div><h1>Portfolio Owner Desk</h1><div class="muted">A secure starting point for checking portfolio health</div></div><a href="/" aria-label="Return to public portfolio">Public site ↗</a></div>
   <section class="panel" aria-labelledby="access-title">
     <div class="eyebrow" id="access-title">OWNER ACCESS</div>
-    <p class="muted">Enter the private Bridge credential configured in the server environment. It is kept only for this browser tab and is never written into the website files.</p>
-    <label for="owner-token">Private owner credential</label>
-    <input id="owner-token" type="password" autocomplete="off" placeholder="Paste private credential">
+    <p class="muted">Enter your private owner password. It is sent securely to the backend for verification and is not saved in browser storage.</p>
+    <label for="owner-token">Owner password</label>
+    <input id="owner-token" type="password" autocomplete="current-password" placeholder="Enter owner password">
     <div class="actions"><button id="run-audit">Run portfolio audit</button><button class="secondary" id="clear-token">Clear access</button></div>
     <p id="message" class="notice" role="status">No audit has been run in this session</p>
   </section>
