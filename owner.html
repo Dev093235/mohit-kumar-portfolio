@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#0b0d12">
+  <title>Portfolio Owner Desk</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0d12;--panel:#141a23;--line:#ffffff1c;--text:#f5f3ef;--muted:#9da5b2;--orange:#f18a4c;--green:#74d6a0;--red:#ff8585;--yellow:#f4c46a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#292016 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+    main{width:min(960px,calc(100% - 32px));margin:48px auto}.eyebrow{color:var(--orange);font-size:11px;letter-spacing:2px;font-weight:700}.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.top h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:10px 0}.muted{color:var(--muted)}.panel{margin-top:24px;padding:22px;border:1px solid var(--line);border-radius:18px;background:#141a23e8;box-shadow:0 18px 60px #0004}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #ffffff30;background:#0c1118;color:var(--text);font:inherit}button{border:0;border-radius:10px;padding:12px 17px;background:var(--orange);color:#17120f;font-weight:750;cursor:pointer}button.secondary{background:#ffffff12;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:wait}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}.metric{padding:16px;border:1px solid var(--line);border-radius:13px;background:#0c1118}.metric strong{display:block;font-size:22px;margin-top:5px}.status{font-size:12px;font-weight:700}.pass{color:var(--green)}.warning{color:var(--yellow)}.fail{color:var(--red)}.checks{display:grid;gap:10px;margin-top:14px}.check{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}.check small{display:block;color:var(--muted);margin-top:3px}.hidden{display:none}.notice{margin-top:14px;color:var(--muted);font-size:12px}.error{color:var(--red)}a{color:var(--orange)}@media(max-width:560px){main{margin:28px auto}.panel{padding:17px}.top{align-items:flex-start;flex-direction:column}.check{flex-direction:column;gap:4px}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><div><div class="eyebrow">PRIVATE WORKSPACE · READ ONLY</div><h1>Portfolio Owner Desk</h1><div class="muted">A secure starting point for checking portfolio health</div></div><a href="/" aria-label="Return to public portfolio">Public site ↗</a></div>
+  <section class="panel" aria-labelledby="access-title">
+    <div class="eyebrow" id="access-title">OWNER ACCESS</div>
+    <p class="muted">Enter your private owner password. It is sent securely to the backend for verification and is not saved in browser storage.</p>
+    <label for="owner-token">Owner password</label>
+    <input id="owner-token" type="password" autocomplete="current-password" placeholder="Enter owner password">
+    <div class="actions"><button id="run-audit">Run portfolio audit</button><button class="secondary" id="clear-token">Clear access</button></div>
+    <p id="message" class="notice" role="status">No audit has been run in this session</p>
+  </section>
+  <section id="results" class="panel hidden" aria-live="polite">
+    <div class="top"><div><div class="eyebrow">LATEST CHECK</div><h2>Portfolio health</h2><div id="audit-time" class="muted"></div></div><span id="overall" class="status"></span></div>
+    <div id="metrics" class="grid"></div>
+    <div class="checks" id="checks"></div>
+    <h3>Discovered links</h3><div id="links" class="checks"></div>
+    <p id="limits" class="notice"></p>
+  </section>
+  <p class="notice">This first version is read-only. It does not edit the portfolio, access client enquiries, merge code or deploy changes. Browser-based visual, performance and accessibility audits are not yet included.</p>
+</main>
+<script src="owner.js" defer></script>
+</body>
+</html>
