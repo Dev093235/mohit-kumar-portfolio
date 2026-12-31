@@ -5,9 +5,6 @@
   const message = document.querySelector("#message");
   const results = document.querySelector("#results");
   const endpoint = "https://rudra-ai-bridge-83vs.onrender.com/internal/portfolio/audit";
-  const tokenKey = "portfolio_owner_bridge_token_v1";
-
-  tokenInput.value = sessionStorage.getItem(tokenKey) || "";
 
   function node(tag, className, content) {
     const element = document.createElement(tag);
@@ -62,13 +59,12 @@
   }
 
   runButton.addEventListener("click", async () => {
-    const token = tokenInput.value.trim();
-    if (!token) {
+    const password = tokenInput.value;
+    if (!password) {
       message.textContent = "Enter the private owner credential first.";
       message.className = "notice error";
       return;
     }
-    sessionStorage.setItem(tokenKey, token);
     runButton.disabled = true;
     runButton.textContent = "Auditing…";
     message.textContent = "Checking the live portfolio…";
@@ -76,7 +72,7 @@
     try {
       const response = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + password },
         body: "{}"
       });
       const data = await response.json();
@@ -96,7 +92,6 @@
   });
 
   clearButton.addEventListener("click", () => {
-    sessionStorage.removeItem(tokenKey);
     tokenInput.value = "";
     results.classList.add("hidden");
     message.textContent = "Access cleared from this browser tab.";
