@@ -3,57 +3,7 @@
   const nav = document.querySelector("#primary-nav");
   if (!menu || !nav) return;
 
-  const mainHeadings = document.querySelectorAll("h1, .content-section h2, .contact-main h2");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!reducedMotion && "IntersectionObserver" in window) {
-    mainHeadings.forEach((heading) => {
-      const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
-      const nodes = [];
-      while (walker.nextNode()) if (walker.currentNode.textContent.trim()) nodes.push(walker.currentNode);
-      const segments = nodes.map((node) => {
-        const span = document.createElement("span");
-        span.textContent = node.textContent;
-        node.parentNode.replaceChild(span, node);
-        return { element: span, text: span.textContent };
-      });
-      if (!segments.length) return;
-      heading.setAttribute("aria-label", heading.textContent.replace(/\s+/g, " ").trim());
-      segments.forEach((segment) => { segment.element.textContent = ""; });
-      const typeSequence = (done) => {
-        let si = 0, ci = 0;
-        const tick = () => {
-          if (si >= segments.length) return done();
-          const item = segments[si];
-          ci += 1;
-          item.element.textContent = item.text.slice(0, ci);
-          if (ci >= item.text.length) { si += 1; ci = 0; }
-          window.setTimeout(tick, 55);
-        };
-        tick();
-      };
-      const eraseSequence = (done) => {
-        let si = segments.length - 1, ci = segments[segments.length - 1].text.length;
-        const tick = () => {
-          if (si < 0) return done();
-          const item = segments[si];
-          ci -= 1;
-          item.element.textContent = item.text.slice(0, ci);
-          if (ci <= 0) { si -= 1; if (si >= 0) ci = segments[si].text.length; }
-          window.setTimeout(tick, 32);
-        };
-        tick();
-      };
-      const loop = () => typeSequence(() => window.setTimeout(
-        () => eraseSequence(() => window.setTimeout(loop, 450)), 1700
-      ));
-      const observer = new IntersectionObserver((entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        loop();
-      }, { threshold: 0.35 });
-      observer.observe(heading);
-    });
-  }
+  // Keep headings readable and stable; avoid the old repeated type/erase effect.
 
   const closeMenu = () => {
     menu.setAttribute("aria-expanded", "false");
