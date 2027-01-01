@@ -304,3 +304,44 @@ a,button,summary{-webkit-tap-highlight-color:transparent}
     padding-bottom: 92px;
   }
 }
+
+
+/* Mobile-first finishing pass: clearer project previews and calmer spacing. */
+.project-card{position:relative;isolation:isolate}
+.project-card:focus-within{border-color:#ffad7b88;box-shadow:0 0 0 1px #ff965c22,0 18px 42px #0005}
+.project-visual{cursor:pointer}
+.project-visual:focus-visible{outline:2px solid #ffad7b;outline-offset:-5px}
+.project-category{position:relative;z-index:2;text-shadow:0 1px 8px #0008}
+.project-info h3{line-height:1.25}
+.project-info>a{min-height:32px;align-items:center}
+.project-info>a span{transition:transform .2s}
+.project-info>a:hover span{transform:translate(3px,-3px)}
+.section-heading p{max-width:340px}
+@media(max-width:600px){
+  .work-section{padding-top:48px}
+  .section-heading{gap:13px;margin:20px 0 25px}
+  .section-heading h2{font-size:clamp(37px,10.5vw,48px);line-height:1.08}
+  .section-heading p{max-width:100%;font-size:12px;line-height:1.75}
+  .project-grid{grid-template-columns:minmax(0,1fr);gap:15px}
+  .project-card:last-child{grid-column:auto}
+  .project-card:last-child .project-visual{min-height:240px}
+  .project-visual{min-height:250px;padding:15px 16px 17px}
+  .preview-window{left:6%;right:6%;top:14%;height:70%;border-radius:11px}
+  .preview-bar{height:27px;padding-inline:11px}
+  .preview-bar i{width:6px;height:6px}
+  .preview-bar b{font-size:7px}
+  .preview-auto-body,.preview-cafe-body,.preview-studio-body,.preview-bluebird-body{height:calc(100% - 27px);padding:15px 16px}
+  .preview-auto-body small,.preview-cafe-body small,.preview-studio-body small,.preview-bluebird-body small{font-size:7px;letter-spacing:1.4px}
+  .preview-auto-body strong,.preview-cafe-body strong,.preview-studio-body strong,.preview-bluebird-body strong{font-size:clamp(16px,5vw,21px);line-height:1.08;margin-top:9px}
+  .preview-auto-body>span,.preview-cafe-body>span,.preview-studio-body>span,.preview-bluebird-body>span{font-size:6px;padding:6px 9px;margin-top:11px}
+  .project-info{padding:19px 19px 21px}
+  .project-info h3{font-size:21px;margin-top:10px}
+  .project-info p{font-size:12px;line-height:1.8}
+  .project-info>a{margin-top:15px;font-size:11px}
+  .work-note{font-size:10px}
+  .faq-heading h2{font-size:clamp(38px,10vw,48px)}
+  .faq-list summary{min-height:58px;display:flex;align-items:center;padding-right:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  .project-card,.project-info>a span,.preview-window{transition:none}
+}
